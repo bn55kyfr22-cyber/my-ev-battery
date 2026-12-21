@@ -70,7 +70,12 @@ html.lt #tabBar{background:rgba(255,255,255,.86);border-top-color:#E3E9EF}#tabBa
 #tabHist{justify-self:start}#edit{justify-self:end}.tl{font-size:.7rem;font-weight:600}
 .tab .tHome,body.vHist .tab .tHist{display:none}body.vHist .tab .tHome{display:block}body.vHist #tabHist{color:var(--ink)}
 .tabMain{width:66px;min-width:66px;height:66px;padding:0;margin-top:-26px;border-radius:50%;border:0;background:#16A34A;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 8px 22px rgba(22,163,74,.45),0 0 0 5px var(--bg);cursor:pointer;font:inherit}
-.tabMain svg{width:24px;height:24px;fill:#fff}.tabMain .tl{font-size:.62rem}.tabMain .mStop,.tabMain.on .mGo{display:none}.tabMain.on .mStop{display:block}.tabMain.on{background:#DC2626;box-shadow:0 8px 22px rgba(220,38,38,.4),0 0 0 5px var(--bg)}
+.tabMain svg{width:24px;height:24px;fill:#fff}.tabMain .tl{font-size:.62rem}.tabMain .mStop,.tabMain.on .mGo{display:none}.tabMain.on .mStop{display:block}.tabMain.cf .mGo{display:none}.tabMain.cf .mOk{display:block}.tabMain .mOk{display:none}.tabMain.on{background:#DC2626;box-shadow:0 8px 22px rgba(220,38,38,.4),0 0 0 5px var(--bg)}
+#liveBox:not(.confirming) #stop,#liveBox:not(.confirming) #resume,#liveBox:not(.confirming) #cancel{display:none}
+#cancel{color:#dc2626}
+#lCons,#lOdo{display:none!important}
+#liveBox:not(.confirming) #liveRes{min-height:calc(100vh - 210px);min-height:calc(100dvh - 210px);display:flex;flex-direction:column}#liveBox:not(.confirming) #liveRes .stats{margin-top:26px;margin-bottom:12px}#liveBox.confirming #liveRes .stats{margin-top:40px}#liveBox:not(.confirming) #liveRes .ccHead{margin-top:34px}#liveBox:not(.confirming) #liveRes .carfill .ccimg{height:150px;width:auto;max-width:100%}#liveBox:not(.confirming) #liveRes .ccName{margin-top:14px}#liveBox:not(.confirming) #liveRes .pct{margin-top:auto;margin-bottom:0}#liveBox:not(.confirming) #liveRes #lEta{margin-top:auto}
+#liveBox.confirming #confirmBox{margin-top:28px!important}
 #carSheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}#carSheet[hidden]{display:none}
 #carSheet .sheet{background:var(--bg);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 #carSheet h2{margin:0 0 12px}.carOpt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:0;border-radius:14px;padding:14px;margin-bottom:8px;font:inherit;color:inherit;cursor:pointer}.carOpt:disabled{opacity:.45;cursor:default}.carOpt .ck{width:20px;color:var(--go);font-weight:700}.carOpt small{display:block;color:var(--mute);font-size:.8rem;margin-top:2px}
@@ -343,6 +348,7 @@ details summary{cursor:pointer;font-weight:500;min-height:32px}
         <label for="pr" data-t="prLabel">Bateria que o carro mostra (%)</label><input id="pr" type="text" inputmode="decimal">
       </div>
       <button class="btn go" id="stop">Parar carregamento</button>
+      <button class="btn2" id="resume" data-t="resume">Continuar a carregar</button>
       <button class="btn2" id="cancel" data-t="cancelCharge">Cancelar sem guardar</button>
     </div>
   </section>
@@ -358,7 +364,7 @@ details summary{cursor:pointer;font-weight:500;min-height:32px}
   </section>
   <nav id="tabBar" hidden>
     <button class="tab" id="tabHist" type="button"><span class="ti tHist"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class="ti tHome"><svg class="i" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><span class="tl" id="tabHistL"></span></button>
-    <button class="tabMain" id="openStart" type="button"><span class="mi mGo"><svg viewBox="0 0 24 24"><path d="M13.5 2 4 14h7l-1.5 8L20 10h-7z"/></svg></span><span class="mi mStop"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg></span><span class="tl" id="tabMainL"></span></button>
+    <button class="tabMain" id="openStart" type="button"><span class="mi mGo"><svg viewBox="0 0 24 24"><path d="M13.5 2 4 14h7l-1.5 8L20 10h-7z"/></svg></span><span class="mi mOk"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mi mStop"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg></span><span class="tl" id="tabMainL"></span></button>
     <button class="tab" id="edit" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="tl" data-t="settingsL">Definições</span></button>
   </nav>
   <div id="undoBar" role="status" hidden><span id="undoTxt"></span><button id="undoBtn" type="button" data-t="undo">Anular</button></div>
@@ -534,7 +540,7 @@ details summary{cursor:pointer;font-weight:500;min-height:32px}
       vStart:'Vazio começa às',vEnd:'Vazio acaba às',tHint:'Preço por kWh com IVA, como aparece na fatura.',missSimple:'Falta o preço por kWh.',missVazio:'Falta o preço no vazio.',missFora:'Falta o preço fora de vazio.',
       looks:'Aparência',lang:'Idioma',theme:'Tema',auto:'Automático',light:'Claro',dark:'Escuro',save:'Guardar',cancel:'Cancelar',
       spec:'Bateria {kwh} kWh · {kw} kW em casa',specBi:' · bi-horário',capWarn:'Este carro aceita no máximo {ac} kW em casa, por isso a estimativa usa {ek} kW.',
-      startH:'Pronto para carregar',startSub:'Indica a bateria que o carro mostra agora.',awayT:'Carregar fora de casa',awayH:'Carga fora de casa',awaySub:'Escolhe a potência do posto. Não conta para o custo da eletricidade.',akw:'Potência do posto (kW)',awayLive:'Fora de casa · {kw} kW',pBefore:'Bateria antes (%)',pAfter:'Bateria depois (%)',saveAway:'Guardar carga',away:'Fora de casa',awayKwh:'+{kwh} kWh na bateria',sLast:'última carga',thisMonth:'Este mês',opL:'Operadora',opOther:'Outra (indicar preço)',opHint:'Preços de referência ({o}, {d}), com IVA. Podem variar com descontos ou condições: confirma na tua fatura e corrige se for diferente.',cmpH:'Comparar tarifários',cmpMine:'Últimos {n} dias: {v} com o teu tarifário ({k} kWh).',cmpBest:'Mais barato: <b>{op} · {opt}</b> — {v} ({diff}).',cmpYou:'O teu tarifário já é o mais barato destas opções.',cmpMore:'Ver todas as opções',cmpLess:'Esconder',cmpNote:'Só os carregamentos do carro em casa, com as horas reais de cada carga. Não inclui a parte fixa da fatura.',simpleS:'Simples',biS:'Bi-horário',mcSub:'{kwh} kWh · {n} carregamentos',mcSub1:'{kwh} kWh · 1 carregamento',dTime:'Início → fim',dPow:'Potência média',dSplit:'Vazio / fora',dBatt:'Na bateria',dEff:'Eficiência',dKm:'Quilómetros',tarSimple:'Tarifa simples',tarV:'Vazio até às {h}',tarF:'Fora de vazio · vazio às {h}',tarGood:'bom momento para carregar',lastL:'Última carga · {d}',settingsL:'Definições',histL:'Histórico',homeL:'Início',startL:'Iniciar',stopL:'Parar',sMonthL:'este mês',goStart:'Iniciar carregamento',rangeL:'autonomia',odoLive:'Quilómetros do carro',odoSub:'Registados ao iniciar',kmWith:'{km} km com {p} %',dUsed:'Bateria gasta',searchCar:'Pesquisar marca ou modelo…',searchNone:'Nenhum carro encontrado. Escolhe "Outro carro" e indica os valores.',gcOff:'As visitas deste telemóvel já não são contadas',gcOn:'As visitas deste telemóvel voltam a ser contadas',myCars:'Os meus carros',addCar:'+ Adicionar outro carro',delCar:'Remover este carro',carLock:'Para trocar de carro, para primeiro o carregamento.',delCarQ:'Remover {n} e as suas {c} cargas? Não dá para anular.',nCharges:'{n} cargas',nCharge1:'1 carga',undo:'Anular',deleted:'Carga de {d} apagada',dCons:'Consumo antes',dDist:'Km percorridos',mcPrev:'Mês passado: {v}',mcTot:'Total: {v}',sMonth:'este mês',pNow:'Bateria agora (%)',kmNow:'Quilómetros do carro (opcional)',
+      startH:'Pronto para carregar',startSub:'Indica a bateria que o carro mostra agora.',awayT:'Carregar fora de casa',awayH:'Carga fora de casa',awaySub:'Escolhe a potência do posto. Não conta para o custo da eletricidade.',akw:'Potência do posto (kW)',awayLive:'Fora de casa · {kw} kW',pBefore:'Bateria antes (%)',pAfter:'Bateria depois (%)',saveAway:'Guardar carga',away:'Fora de casa',awayKwh:'+{kwh} kWh na bateria',sLast:'última carga',thisMonth:'Este mês',opL:'Operadora',opOther:'Outra (indicar preço)',opHint:'Preços de referência ({o}, {d}), com IVA. Podem variar com descontos ou condições: confirma na tua fatura e corrige se for diferente.',cmpH:'Comparar tarifários',cmpMine:'Últimos {n} dias: {v} com o teu tarifário ({k} kWh).',cmpBest:'Mais barato: <b>{op} · {opt}</b> — {v} ({diff}).',cmpYou:'O teu tarifário já é o mais barato destas opções.',cmpMore:'Ver todas as opções',cmpLess:'Esconder',cmpNote:'Só os carregamentos do carro em casa, com as horas reais de cada carga. Não inclui a parte fixa da fatura.',simpleS:'Simples',biS:'Bi-horário',mcSub:'{kwh} kWh · {n} carregamentos',mcSub1:'{kwh} kWh · 1 carregamento',dTime:'Início → fim',dPow:'Potência média',dSplit:'Vazio / fora',dBatt:'Na bateria',dEff:'Eficiência',dKm:'Quilómetros',saveL:'Guardar',resume:'Continuar a carregar',tarSimple:'Tarifa simples',tarV:'Vazio até às {h}',tarF:'Fora de vazio · vazio às {h}',tarGood:'bom momento para carregar',lastL:'Última carga · {d}',settingsL:'Definições',histL:'Histórico',homeL:'Início',startL:'Iniciar',stopL:'Parar',sMonthL:'este mês',goStart:'Iniciar carregamento',rangeL:'autonomia',odoLive:'Quilómetros do carro',odoSub:'Registados ao iniciar',kmWith:'{km} km com {p} %',dUsed:'Bateria gasta',searchCar:'Pesquisar marca ou modelo…',searchNone:'Nenhum carro encontrado. Escolhe "Outro carro" e indica os valores.',gcOff:'As visitas deste telemóvel já não são contadas',gcOn:'As visitas deste telemóvel voltam a ser contadas',myCars:'Os meus carros',addCar:'+ Adicionar outro carro',delCar:'Remover este carro',carLock:'Para trocar de carro, para primeiro o carregamento.',delCarQ:'Remover {n} e as suas {c} cargas? Não dá para anular.',nCharges:'{n} cargas',nCharge1:'1 carga',undo:'Anular',deleted:'Carga de {d} apagada',dCons:'Consumo antes',dDist:'Km percorridos',mcPrev:'Mês passado: {v}',mcTot:'Total: {v}',sMonth:'este mês',pNow:'Bateria agora (%)',kmNow:'Quilómetros do carro (opcional)',
       kmHint:'Com os km a app calcula o consumo do carro entre carregamentos. Se carregares sem registar aqui (ex.: num posto), o consumo desse intervalo fica errado.',
       go:'Iniciar carregamento',to80:'A carregar · 80 % às {t}',to100:'A carregar · 100 % daqui a {d}',full:'Bateria cheia (estimativa)',etaL:'A carregar · {p} % às {t}',eta2:'{p} % às {t}',tomorrow:'amanhã',from:'Início {p} %',
       sTime:'a carregar',sKwh:'energia',soFar:'até agora',total:'total',consLive:'Consumo desde o último',
@@ -552,7 +558,7 @@ details summary{cursor:pointer;font-weight:500;min-height:32px}
       vStart:'Off-peak starts',vEnd:'Off-peak ends',tHint:'Price per kWh including VAT, as on your bill.',missSimple:'Price per kWh is missing.',missVazio:'Off-peak price is missing.',missFora:'Peak price is missing.',
       looks:'Appearance',lang:'Language',theme:'Theme',auto:'Automatic',light:'Light',dark:'Dark',save:'Save',cancel:'Cancel',
       spec:'{kwh} kWh battery · {kw} kW at home',specBi:' · off-peak tariff',capWarn:'This car accepts at most {ac} kW at home, so the estimate uses {ek} kW.',
-      startH:'Ready to charge',startSub:'Enter the battery level your car shows now.',awayT:'Charging away from home',awayH:'Charge away from home',awaySub:'Choose the charger power. Not counted in your electricity cost.',akw:'Charger power (kW)',awayLive:'Away from home · {kw} kW',pBefore:'Battery before (%)',pAfter:'Battery after (%)',saveAway:'Save charge',away:'Away from home',awayKwh:'+{kwh} kWh into the battery',sLast:'last charge',thisMonth:'This month',opL:'Supplier',opOther:'Other (enter price)',opHint:'Reference prices ({o}, {d}), VAT included. They can vary with discounts or conditions: check your bill and correct if different.',cmpH:'Compare tariffs',cmpMine:'Last {n} days: {v} on your tariff ({k} kWh).',cmpBest:'Cheapest: <b>{op} · {opt}</b> — {v} ({diff}).',cmpYou:'Your tariff is already the cheapest of these options.',cmpMore:'See all options',cmpLess:'Hide',cmpNote:'Only home car charging, using each charge\'s real hours. Fixed bill charges not included.',simpleS:'Flat',biS:'Off-peak',mcSub:'{kwh} kWh · {n} charges',mcSub1:'{kwh} kWh · 1 charge',dTime:'Start → end',dPow:'Average power',dSplit:'Off-peak / peak',dBatt:'Into battery',dEff:'Efficiency',dKm:'Odometer',tarSimple:'Flat rate',tarV:'Off-peak until {h}',tarF:'Peak · off-peak from {h}',tarGood:'good time to charge',lastL:'Last charge · {d}',settingsL:'Settings',histL:'History',homeL:'Home',startL:'Start',stopL:'Stop',sMonthL:'this month',goStart:'Start charging',rangeL:'range',odoLive:'Odometer',odoSub:'Entered at start',kmWith:'{km} km on {p} %',dUsed:'Battery used',searchCar:'Search make or model…',searchNone:'No car found. Choose "Other car" and enter the values.',gcOff:'Visits from this phone are no longer counted',gcOn:'Visits from this phone are counted again',myCars:'My cars',addCar:'+ Add another car',delCar:'Remove this car',carLock:'Stop the charge before switching cars.',delCarQ:'Remove {n} and its {c} charges? This can\'t be undone.',nCharges:'{n} charges',nCharge1:'1 charge',undo:'Undo',deleted:'Charge of {d} deleted',dCons:'Consumption before',dDist:'Km driven',mcPrev:'Last month: {v}',mcTot:'Total: {v}',sMonth:'this month',pNow:'Battery now (%)',kmNow:'Odometer (km, optional)',
+      startH:'Ready to charge',startSub:'Enter the battery level your car shows now.',awayT:'Charging away from home',awayH:'Charge away from home',awaySub:'Choose the charger power. Not counted in your electricity cost.',akw:'Charger power (kW)',awayLive:'Away from home · {kw} kW',pBefore:'Battery before (%)',pAfter:'Battery after (%)',saveAway:'Save charge',away:'Away from home',awayKwh:'+{kwh} kWh into the battery',sLast:'last charge',thisMonth:'This month',opL:'Supplier',opOther:'Other (enter price)',opHint:'Reference prices ({o}, {d}), VAT included. They can vary with discounts or conditions: check your bill and correct if different.',cmpH:'Compare tariffs',cmpMine:'Last {n} days: {v} on your tariff ({k} kWh).',cmpBest:'Cheapest: <b>{op} · {opt}</b> — {v} ({diff}).',cmpYou:'Your tariff is already the cheapest of these options.',cmpMore:'See all options',cmpLess:'Hide',cmpNote:'Only home car charging, using each charge\'s real hours. Fixed bill charges not included.',simpleS:'Flat',biS:'Off-peak',mcSub:'{kwh} kWh · {n} charges',mcSub1:'{kwh} kWh · 1 charge',dTime:'Start → end',dPow:'Average power',dSplit:'Off-peak / peak',dBatt:'Into battery',dEff:'Efficiency',dKm:'Odometer',saveL:'Save',resume:'Keep charging',tarSimple:'Flat rate',tarV:'Off-peak until {h}',tarF:'Peak · off-peak from {h}',tarGood:'good time to charge',lastL:'Last charge · {d}',settingsL:'Settings',histL:'History',homeL:'Home',startL:'Start',stopL:'Stop',sMonthL:'this month',goStart:'Start charging',rangeL:'range',odoLive:'Odometer',odoSub:'Entered at start',kmWith:'{km} km on {p} %',dUsed:'Battery used',searchCar:'Search make or model…',searchNone:'No car found. Choose "Other car" and enter the values.',gcOff:'Visits from this phone are no longer counted',gcOn:'Visits from this phone are counted again',myCars:'My cars',addCar:'+ Add another car',delCar:'Remove this car',carLock:'Stop the charge before switching cars.',delCarQ:'Remove {n} and its {c} charges? This can\'t be undone.',nCharges:'{n} charges',nCharge1:'1 charge',undo:'Undo',deleted:'Charge of {d} deleted',dCons:'Consumption before',dDist:'Km driven',mcPrev:'Last month: {v}',mcTot:'Total: {v}',sMonth:'this month',pNow:'Battery now (%)',kmNow:'Odometer (km, optional)',
       kmHint:'With the km the app works out your car\'s consumption between charges. If you charge without logging it here (e.g. at a public charger), that interval\'s consumption will be wrong.',
       go:'Start charging',to80:'Charging · 80% at {t}',to100:'Charging · 100% in {d}',full:'Battery full (estimate)',etaL:'Charging · {p}% at {t}',eta2:'{p}% at {t}',tomorrow:'tomorrow',from:'Start {p}%',
       sTime:'charging',sKwh:'energy',soFar:'so far',total:'total',consLive:'Since last charge',
@@ -785,8 +791,9 @@ details summary{cursor:pointer;font-weight:500;min-height:32px}
   function consTxt(c){return nf(c.per100)+' kWh/100 km'+(c.eur100!=null?' ('+eurf(c.eur100)+'/100 km)':'')+' · '+nf(c.km,0)+' km';}
   function avgCons(extra){
     var asc=S.sessions.slice().sort(function(a,b){return a.t-b.t;}),tk=0,tw=0;
-    asc.forEach(function(s,i){if(s.away)return;var c=consBetween(asc[i-1],s.p0,s.km);if(c){tk+=c.km;tw+=c.kwh;}});
-    if(extra){tk+=extra.km;tw+=extra.kwh;}
+    var ok=function(c){return c&&c.per100>=5&&c.per100<=40;};
+    asc.forEach(function(s,i){if(s.away)return;var c=consBetween(asc[i-1],s.p0,s.km);if(ok(c)){tk+=c.km;tw+=c.kwh;}});
+    if(ok(extra)){tk+=extra.km;tw+=extra.kwh;}
     return tk>=20?tw/tk*100:null;
   }
   function lastSession(before){var q=null;S.sessions.forEach(function(s){if(s.t<before&&(!q||s.t>q.t))q=s;});return q;}
@@ -848,7 +855,7 @@ details summary{cursor:pointer;font-weight:500;min-height:32px}
     if($('confirmBox').hidden){
       $('pr').value=String(Math.round(L.pct));
       $('confirmTxt').textContent=t('confirmTxt',{p:Math.round(L.pct)});
-      $('confirmBox').hidden=false;$('stop').textContent=t('confirmStop');$('pr').focus();return;
+      $('confirmBox').hidden=false;$('liveBox').classList.add('confirming');$('stop').textContent=t('confirmStop');renderTabs();$('pr').focus();return;
     }
     var real=parseFloat(String($('pr').value).replace(',','.'));
     if(real>a.p&&real<=100){
@@ -858,7 +865,8 @@ details summary{cursor:pointer;font-weight:500;min-height:32px}
     if(L.h>0){var ses={id:Date.now(),t:a.t,mins:L.h*60,kwh:L.wall,p0:a.p,p1:end,real:real>a.p&&real<=100};if(a.km!=null)ses.km=a.km;if(a.away){ses.away=true;ses.kw=a.kw;}if(L.eur!=null)ses.eur=Math.round(L.eur*100)/100;S.sessions.push(ses);}
     S.active=null;save();resetStop();renderAll();
   });
-  function resetStop(){$('pr').value='';$('confirmBox').hidden=true;$('stop').textContent=t('stop');}
+  function resetStop(){$('pr').value='';$('confirmBox').hidden=true;$('liveBox').classList.remove('confirming');$('stop').textContent=t('stop');if(typeof renderTabs==='function')renderTabs();}
+  $('resume').addEventListener('click',resetStop);
   $('cancel').addEventListener('click',function(){S.active=null;save();resetStop();renderLive();});
   setInterval(renderLive,15000);
   document.addEventListener('visibilitychange',renderLive);
@@ -1046,7 +1054,7 @@ details summary{cursor:pointer;font-weight:500;min-height:32px}
   var view='home';
   function setView(v){view=v;document.body.classList.toggle('vHist',v==='hist');renderTabs();try{window.scrollTo(0,0);}catch(e){}}
   function renderTabs(){
-    var on=!!S.active;$('openStart').classList.toggle('on',on);$('tabMainL').textContent=t(on?'stopL':'startL');
+    var on=!!S.active,cf=on&&!$('confirmBox').hidden;$('openStart').classList.toggle('on',on&&!cf);$('openStart').classList.toggle('cf',cf);$('tabMainL').textContent=t(cf?'saveL':on?'stopL':'startL');
     $('tabHistL').textContent=t(view==='hist'?'homeL':'histL');
   }
   $('tabHist').addEventListener('click',function(){
@@ -1056,7 +1064,7 @@ details summary{cursor:pointer;font-weight:500;min-height:32px}
   window.addEventListener('popstate',function(){if(view==='hist'&&!(history.state&&history.state.hv))setView('home');});
   $('openStart').addEventListener('click',function(){
     if(view==='hist'){if(history.state&&history.state.hv)history.back();setView('home');}
-    if(S.active){$('stop').click();try{$('stop').scrollIntoView({block:'center'});}catch(e){}return;}
+    if(S.active){$('stop').click();try{$('confirmBox').scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}return;}
     $('startSheet').hidden=false;
   });
   $('lastCard').addEventListener('click',function(){$('tabHist').click();});
@@ -1089,7 +1097,7 @@ details summary{cursor:pointer;font-weight:500;min-height:32px}
   }
   applyTheme();applyLang();renderAll();startSync();
   /* Atualização automática: se o site tiver uma versão nova, recarrega (uma vez por abertura). */
-  var APP_VER='2026-12-09c';
+  var APP_VER='2026-12-21a';
   function checkUpdate(){
     if(!/^https?:/.test(location.protocol)||!window.fetch||S.active&&!$('confirmBox').hidden)return;
     fetch(location.pathname,{cache:'reload'}).then(function(r){return r.ok?r.text():'';}).then(function(txt){
