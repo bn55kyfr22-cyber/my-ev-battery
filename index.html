@@ -74,7 +74,7 @@ html.lt #tabBar{background:rgba(255,255,255,.86);border-top-color:#E3E9EF}#tabBa
 #liveBox:not(.confirming) #stop,#liveBox:not(.confirming) #resume,#liveBox:not(.confirming) #cancel{display:none}
 #cancel{color:#dc2626}
 #lCons,#lOdo{display:none!important}
-#liveBox:not(.confirming) #liveRes{min-height:calc(100vh - 210px);min-height:calc(100dvh - 210px);display:flex;flex-direction:column}#liveBox:not(.confirming) #liveRes .stats{margin-top:26px;margin-bottom:12px}#liveBox.confirming #liveRes .stats{margin-top:40px}#liveBox:not(.confirming) #liveRes .ccHead{margin-top:34px}#liveBox:not(.confirming) #liveRes .carfill .ccimg{height:150px;width:auto;max-width:100%}#liveBox:not(.confirming) #liveRes .ccName{margin-top:14px}#liveBox:not(.confirming) #liveRes .pct{margin-top:auto;margin-bottom:0}#liveBox:not(.confirming) #liveRes #lEta{margin-top:auto}
+#liveBox:not(.confirming) #liveRes{display:flex;flex-direction:column}#liveBox:not(.confirming) #liveRes .stats{margin-top:26px;margin-bottom:12px}#liveBox.confirming #liveRes .stats{margin-top:40px}#liveBox:not(.confirming) #liveRes .ccHead{margin-top:34px}#liveBox:not(.confirming) #liveRes .carfill .ccimg{height:150px;width:auto;max-width:100%}#liveBox:not(.confirming) #liveRes .ccName{margin-top:14px}#liveBox:not(.confirming) #liveRes .pct{margin-top:auto;margin-bottom:0}#liveBox:not(.confirming) #liveRes #lEta{margin-top:auto}
 #liveBox.confirming #confirmBox{margin-top:28px!important}
 #carSheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}#carSheet[hidden]{display:none}
 #carSheet .sheet{background:var(--bg);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
@@ -809,7 +809,15 @@ details summary{cursor:pointer;font-weight:500;min-height:32px}
     var eur=a.away?null:costOf(a.t,a.t+h*3600000,kw,getTariff());
     return {h:h,wall:wall,eur:eur,pct:Math.min(100,a.p+wall*e/cap*100),full:full,kw:kw,cap:cap,e:e};
   }
+  function fitLive(){
+    var r=$('liveRes');if(!r)return;
+    if($('liveBox').hidden||$('liveBox').classList.contains('confirming')){r.style.minHeight='';return;}
+    var top=r.getBoundingClientRect().top+(window.scrollY||0),tb=$('tabBar').hidden?0:$('tabBar').offsetHeight;
+    r.style.minHeight=Math.max(0,Math.floor(window.innerHeight-top-tb-14))+'px';
+  }
+  window.addEventListener('resize',function(){fitLive();});
   function renderLive(){
+    setTimeout(fitLive,0);
     if(typeof renderTabs==='function')renderTabs();
     if(!S.car)return;
     var a=S.active;
@@ -855,7 +863,7 @@ details summary{cursor:pointer;font-weight:500;min-height:32px}
     if($('confirmBox').hidden){
       $('pr').value=String(Math.round(L.pct));
       $('confirmTxt').textContent=t('confirmTxt',{p:Math.round(L.pct)});
-      $('confirmBox').hidden=false;$('liveBox').classList.add('confirming');$('stop').textContent=t('confirmStop');renderTabs();$('pr').focus();return;
+      $('confirmBox').hidden=false;$('liveBox').classList.add('confirming');fitLive();$('stop').textContent=t('confirmStop');renderTabs();$('pr').focus();return;
     }
     var real=parseFloat(String($('pr').value).replace(',','.'));
     if(real>a.p&&real<=100){
@@ -865,7 +873,7 @@ details summary{cursor:pointer;font-weight:500;min-height:32px}
     if(L.h>0){var ses={id:Date.now(),t:a.t,mins:L.h*60,kwh:L.wall,p0:a.p,p1:end,real:real>a.p&&real<=100};if(a.km!=null)ses.km=a.km;if(a.away){ses.away=true;ses.kw=a.kw;}if(L.eur!=null)ses.eur=Math.round(L.eur*100)/100;S.sessions.push(ses);}
     S.active=null;save();resetStop();renderAll();
   });
-  function resetStop(){$('pr').value='';$('confirmBox').hidden=true;$('liveBox').classList.remove('confirming');$('stop').textContent=t('stop');if(typeof renderTabs==='function')renderTabs();}
+  function resetStop(){$('pr').value='';$('confirmBox').hidden=true;$('liveBox').classList.remove('confirming');fitLive();$('stop').textContent=t('stop');if(typeof renderTabs==='function')renderTabs();}
   $('resume').addEventListener('click',resetStop);
   $('cancel').addEventListener('click',function(){S.active=null;save();resetStop();renderLive();});
   setInterval(renderLive,15000);
@@ -1097,7 +1105,7 @@ details summary{cursor:pointer;font-weight:500;min-height:32px}
   }
   applyTheme();applyLang();renderAll();startSync();
   /* Atualização automática: se o site tiver uma versão nova, recarrega (uma vez por abertura). */
-  var APP_VER='2026-12-21a';
+  var APP_VER='2026-12-21b';
   function checkUpdate(){
     if(!/^https?:/.test(location.protocol)||!window.fetch||S.active&&!$('confirmBox').hidden)return;
     fetch(location.pathname,{cache:'reload'}).then(function(r){return r.ok?r.text():'';}).then(function(txt){
